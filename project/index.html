@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAN Voice Chat - دردشة صوتية محلية</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- شاشة البداية -->
+    <div id="welcome-screen" class="screen active">
+        <div class="welcome-container">
+            <div class="logo">
+                <i class="fas fa-microphone-alt"></i>
+                <h1>LAN Voice Chat</h1>
+                <p>دردشة صوتية محلية عبر الشبكة المحلية</p>
+            </div>
+            
+            <div class="welcome-buttons">
+                <button id="create-room-btn" class="btn btn-primary">
+                    <i class="fas fa-plus-circle"></i>
+                    إنشاء غرفة جديدة
+                </button>
+                <button id="join-room-btn" class="btn btn-secondary">
+                    <i class="fas fa-sign-in-alt"></i>
+                    الانضمام لغرفة
+                </button>
+            </div>
+            
+            <div class="network-info">
+                <p><i class="fas fa-wifi"></i> تأكد من الاتصال بنفس الشبكة المحلية</p>
+                <p id="local-ip">IP المحلي: جاري التحميل...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- شاشة إنشاء الغرفة -->
+    <div id="create-room-screen" class="screen">
+        <div class="screen-header">
+            <button class="back-btn" onclick="showScreen('welcome-screen')">
+                <i class="fas fa-arrow-right"></i>
+            </button>
+            <h2>إنشاء غرفة جديدة</h2>
+        </div>
+        
+        <div class="create-room-form">
+            <div class="form-group">
+                <label for="room-name">اسم الغرفة:</label>
+                <input type="text" id="room-name" placeholder="أدخل اسم الغرفة" maxlength="30">
+            </div>
+            
+            <div class="form-group">
+                <label for="host-name">اسمك:</label>
+                <input type="text" id="host-name" placeholder="أدخل اسمك" maxlength="20">
+            </div>
+            
+            <button id="create-room-submit" class="btn btn-primary">
+                <i class="fas fa-play"></i>
+                إنشاء الغرفة
+            </button>
+        </div>
+    </div>
+
+    <!-- شاشة اختيار الغرفة -->
+    <div id="join-room-screen" class="screen">
+        <div class="screen-header">
+            <button class="back-btn" onclick="showScreen('welcome-screen')">
+                <i class="fas fa-arrow-right"></i>
+            </button>
+            <h2>اختر غرفة للانضمام</h2>
+        </div>
+        
+        <div class="rooms-container">
+            <div id="rooms-list" class="rooms-list">
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>جاري البحث عن الغرف المتاحة...</p>
+                </div>
+            </div>
+            
+            <div class="refresh-section">
+                <button id="refresh-rooms" class="btn btn-secondary">
+                    <i class="fas fa-sync-alt"></i>
+                    تحديث القائمة
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- شاشة الغرفة -->
+    <div id="room-screen" class="screen">
+        <div class="room-header">
+            <div class="room-info">
+                <h2 id="room-title">اسم الغرفة</h2>
+                <span class="room-status" id="room-status">متصل</span>
+            </div>
+            
+            <div class="room-controls">
+                <button id="leave-room" class="btn btn-danger">
+                    <i class="fas fa-sign-out-alt"></i>
+                    مغادرة الغرفة
+                </button>
+            </div>
+        </div>
+        
+        <div class="room-content">
+            <div class="participants-section">
+                <h3>الأعضاء (<span id="participants-count">0</span>)</h3>
+                <div id="participants-list" class="participants-list">
+                    <!-- سيتم ملؤها ديناميكياً -->
+                </div>
+            </div>
+            
+            <div class="chat-section">
+                <div id="chat-messages" class="chat-messages">
+                    <!-- رسائل النظام -->
+                </div>
+                
+                <div class="chat-input">
+                    <input type="text" id="message-input" placeholder="اكتب رسالة..." maxlength="100">
+                    <button id="send-message" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="audio-controls">
+            <button id="mute-btn" class="btn btn-audio active">
+                <i class="fas fa-microphone"></i>
+                <span>إيقاف المايك</span>
+            </button>
+            <button id="speaker-btn" class="btn btn-audio active">
+                <i class="fas fa-volume-up"></i>
+                <span>تشغيل الصوت</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- نافذة إدخال اسم المستخدم -->
+    <div id="username-modal" class="modal">
+        <div class="modal-content">
+            <h3>أدخل اسمك</h3>
+            <div class="form-group">
+                <input type="text" id="guest-name" placeholder="أدخل اسمك" maxlength="20">
+            </div>
+            <div class="modal-buttons">
+                <button id="confirm-username" class="btn btn-primary">تأكيد</button>
+                <button id="cancel-username" class="btn btn-secondary">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- رسائل التنبيه -->
+    <div id="notification" class="notification hidden">
+        <span id="notification-text"></span>
+        <button class="notification-close">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
